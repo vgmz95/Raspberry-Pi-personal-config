@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Ansible playbook that provisions a single Raspberry Pi (inspired by `geerlingguy/internet-pi`). It installs Docker and deploys self-hosted container stacks (DNS, speed testing, auto-updates) via `community.docker.docker_compose_v2`.
+Ansible playbook that provisions a single Raspberry Pi (inspired by `geerlingguy/internet-pi`). It installs Docker and deploys self-hosted container stacks (DNS, speed testing, document scanning, auto-updates) via `community.docker.docker_compose_v2`.
 
 ## Commands
 
@@ -39,6 +39,6 @@ Note: most container tasks use `become: false` even though the play sets `become
 ## Adding a containerized service
 
 1. Create `containers/<service>/docker-compose.yml` (plus any `.j2` templates).
-2. Create `tasks/<service>.yml` that: creates `{{ config_dir }}/<service>` (`become: false`), copies/templates the compose file (with `notify: Restart <service>` if applicable), and runs `community.docker.docker_compose_v2` with `project_src: "{{ config_dir }}/<service>/"` and `build: never`.
+2. Create `tasks/<service>.yml` that: creates `{{ config_dir }}/<service>` (`become: false`), copies/templates the compose file (with `notify: Restart <service>` if applicable), and runs `community.docker.docker_compose_v2` with `project_src: "{{ config_dir }}/<service>/"` and `build: never`. If the service needs a custom image, also copy its `Dockerfile` and build it on the Pi (see `tasks/scanservjs.yml`); Watchtower cannot update locally built images.
 3. Add a matching `Restart <service>` handler in `tasks/handlers.yml`.
 4. Add a feature flag to `config.yml` and import the task in `main.yml` behind `when: <service>_enable`.
