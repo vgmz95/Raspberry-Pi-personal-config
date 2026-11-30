@@ -6,6 +6,7 @@ config_dir: "~/containers"
 blocky_enable: true
 adguard_enable: false
 open_speed_test_enable: false
+scanservjs_enable: true
 watchtower_enable: true
 
 # AdGuard configuration

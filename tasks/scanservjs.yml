@@ -1,0 +1,34 @@
+---
+- name: Create scanservjs folders on Pi.
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ config_dir }}/scanservjs"
+    - "{{ config_dir }}/scanservjs/scans"
+  become: false
+
+- name: Copy scanservjs Dockerfile to Pi.
+  ansible.builtin.copy:
+    src: containers/scanservjs/Dockerfile
+    dest: "{{ config_dir }}/scanservjs/Dockerfile"
+    mode: "0640"
+  become: false
+  register: scanservjs_dockerfile
+
+- name: Copy scanservjs template to Pi.
+  ansible.builtin.copy:
+    src: containers/scanservjs/docker-compose.yml
+    dest: "{{ config_dir }}/scanservjs/docker-compose.yml"
+    mode: "0640"
+  become: false
+  notify: Restart scanservjs
+
+# The image is built on the Pi: "policy" builds it when missing,
+# "always" rebuilds it when the Dockerfile changes.
+- name: Ensure scanservjs is running.
+  community.docker.docker_compose_v2:
+    project_src: "{{ config_dir }}/scanservjs/"
+    build: "{{ 'always' if scanservjs_dockerfile.changed else 'policy' }}"
+  become: false

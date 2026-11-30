@@ -43,6 +43,10 @@
       ansible.builtin.import_tasks: tasks/openspeedtest.yml
       when: open_speed_test_enable
 
+    - name: Set up scanservjs.
+      ansible.builtin.import_tasks: tasks/scanservjs.yml
+      when: scanservjs_enable
+
     - name: Set up Watchtower.
       ansible.builtin.import_tasks: tasks/watchtower.yml
       when: watchtower_enable

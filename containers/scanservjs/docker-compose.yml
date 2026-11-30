@@ -1,0 +1,22 @@
+---
+services:
+  scanservjs:
+    container_name: scanservjs
+    build:
+      context: .
+    image: scanservjs-hp:local
+    restart: unless-stopped
+    environment:
+      - TZ=America/Mexico_City
+    volumes:
+      - "./scans:/var/lib/scanservjs/output"
+      - "/etc/localtime:/etc/localtime:ro"
+      # Whole USB bus + cgroup rule (189 = USB) so replugging the scanner keeps working
+      - "/dev/bus/usb:/dev/bus/usb"
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    ports:
+      - "8080:8080"
+    labels:
+      # Built locally, so Watchtower cannot pull updates for it
+      - "com.centurylinklabs.watchtower.enable=false"

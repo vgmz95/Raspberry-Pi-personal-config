@@ -26,3 +26,10 @@
     build: never
     state: restarted
   become: false
+
+- name: Restart scanservjs
+  community.docker.docker_compose_v2:
+    project_src: "{{ config_dir }}/scanservjs/"
+    build: never
+    state: restarted
+  become: false
